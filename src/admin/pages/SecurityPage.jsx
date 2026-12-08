@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { api } from '../api';
 import { useApi } from '../hooks';
 import { ActionButton, Badge, Card, DataTable, ExportButton, Notice, Pager, StatTile } from '../components/ui';
-import { BarChart } from '../components/Chart';
+import { CategoryBars } from '../components/Chart';
 import { fetchAllPages } from '../export';
 import { formatDate, formatNumber, label } from '../format';
 
@@ -62,7 +62,7 @@ export default function SecurityPage() {
           </div>
         )}
         {summary.data && (
-          <BarChart
+          <CategoryBars
             label={`Security events by type, ${WINDOWS.find((w) => w.hours === hours)?.label.toLowerCase()}`}
             format={formatNumber}
             data={Object.entries(counts).map(([t, c]) => ({ label: label(t), value: c }))}
@@ -178,8 +178,7 @@ export default function SecurityPage() {
           emptyText="No events match"
           columns={[
             { key: 'createdAt', header: 'Time', render: (e) => formatDate(e.createdAt) },
-            { key: 'type', header: 'Type', render: (e) => <Badge value={e.type === 'failed_admin_login' ? 'failed' : 'muted'} /> },
-            { key: 'label', header: 'Event', render: (e) => label(e.type) },
+            { key: 'type', header: 'Event', render: (e) => <Badge tone={e.type === 'failed_admin_login' ? 'bad' : 'muted'} value={e.type} /> },
             { key: 'ip', header: 'IP' },
             { key: 'route', header: 'Route', render: (e) => <code className="ad-code">{e.method} {e.route}</code> },
             { key: 'email', header: 'Email tried' },

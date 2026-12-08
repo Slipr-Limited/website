@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { api } from '../api';
 import { useApi } from '../hooks';
+import { useAdminAuth } from '../AuthContext';
+import { ROLES, canSee } from '../permissions';
 import { ActionButton, Badge, Card, DataTable, ExportButton, Notice, Pager, StatTile } from '../components/ui';
 import { fetchAllPages } from '../export';
 import { formatDate, formatKobo, formatNumber, label, shortId } from '../format';
@@ -8,7 +10,7 @@ import { formatDate, formatKobo, formatNumber, label, shortId } from '../format'
 const TABS = [
   { key: 'slips', label: 'Slips' },
   { key: 'boosts', label: 'Boosts' },
-  { key: 'subscriptions', label: 'Blue tick subscriptions' },
+  { key: 'subscriptions', label: 'Verified subscriptions' },
 ];
 
 const STATUSES = ['', 'active', 'locked', 'outcome_pending', 'won', 'lost', 'expired', 'disputed', 'cancelled'];
@@ -16,6 +18,11 @@ const STATUSES = ['', 'active', 'locked', 'outcome_pending', 'won', 'lost', 'exp
 const tipsterName = (t) => (t?.username ? `@${t.username}` : shortId(t));
 
 export default function ListingsPage() {
+  const { role } = useAdminAuth();
+  // The server enforces these too.
+  const canSettle = canSee(role, 'disputes');
+  const canModerate = canSee(role, 'support');
+  const isSuper = role === ROLES.SUPER;
   const [tab, setTab]       = useState('slips');
   const [status, setStatus] = useState('');
   const [page, setPage]     = useState(1);
@@ -38,13 +45,15 @@ export default function ListingsPage() {
     { key: 'kickoffTime', header: 'Kick-off', render: (l) => formatDate(l.kickoffTime) },
     { key: 'actions', header: '', render: (l) => (
       <span className="ad-row-actions">
-        <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => setSelected(l._id)}>View</button>
-        <ActionButton tone="danger" onDone={slips.reload} dialog={{
-          title: 'Delete this slip?', danger: true, confirmLabel: 'Delete slip',
-          description: 'Buyers are refunded if the slip has not settled. This cannot be undone.',
-          fields: [{ name: 'reason', label: 'Reason', type: 'textarea', required: true, minLength: 10 }],
-          onConfirm: (v) => runAction(() => api.delete(`/listings/${l._id}`, { data: { reason: v.reason } })),
-        }}>Delete</ActionButton>
+        <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => { setSelected(l._id); window.scrollTo(0, 0); }}>View</button>
+        {canSettle && (
+          <ActionButton tone="danger" onDone={slips.reload} dialog={{
+            title: 'Delete this slip?', danger: true, confirmLabel: 'Delete slip',
+            description: 'Buyers are refunded if the slip has not settled. This cannot be undone.',
+            fields: [{ name: 'reason', label: 'Reason', type: 'textarea', required: true, minLength: 10 }],
+            onConfirm: (v) => runAction(() => api.delete(`/listings/${l._id}`, { data: { reason: v.reason } })),
+          }}>Delete</ActionButton>
+        )}
       </span>
     ) },
   ];
@@ -52,8 +61,8 @@ export default function ListingsPage() {
   const boostColumns = [
     { key: 'tipster', header: 'Tipster', render: (l) => tipsterName(l.tipster) },
     { key: 'platform', header: 'Platform' },
-    { key: 'boost', header: 'Boost ends', render: (l) => formatDate(l.boost?.expiresAt ?? l.boost?.endsAt) },
-    { key: 'actions', header: '', render: (l) => (
+    { key: 'boost', header: 'Boost ends', render: (l) => formatDate(l.boost?.endDate) },
+    { key: 'actions', header: '', render: (l) => canModerate && (
       <ActionButton tone="danger" onDone={boosts.reload} dialog={{
         title: 'Cancel this boost?', danger: true, confirmLabel: 'Cancel boost',
         fields: [{ name: 'reason', label: 'Reason sent to the tipster', type: 'textarea', required: true, minLength: 5 }],
@@ -65,8 +74,8 @@ export default function ListingsPage() {
   const subColumns = [
     { key: 'username', header: 'User', render: (u) => `@${u.username}` },
     { key: 'email', header: 'Email' },
-    { key: 'subscription', header: 'Expires', render: (u) => formatDate(u.verifiedSubscription?.expiresAt) },
-    { key: 'actions', header: '', render: (u) => (
+    { key: 'subscription', header: 'Next billing', render: (u) => formatDate(u.verifiedSubscription?.nextBillingDate) },
+    { key: 'actions', header: '', render: (u) => isSuper && (
       <ActionButton tone="danger" onDone={subs.reload} dialog={{
         title: `Cancel blue tick for @${u.username}?`, danger: true, confirmLabel: 'Cancel subscription',
         fields: [{ name: 'reason', label: 'Reason sent to the user', type: 'textarea', required: true, minLength: 5 }],
@@ -119,11 +128,11 @@ export default function ListingsPage() {
             ] : tab === 'boosts' ? [
               { header: 'Tipster', value: (l) => l.tipster?.username ?? l.tipster },
               { header: 'Platform', value: (l) => l.platform },
-              { header: 'Boost ends', value: (l) => l.boost?.expiresAt ?? l.boost?.endsAt },
+              { header: 'Boost ends', value: (l) => l.boost?.endDate },
             ] : [
               { header: 'Username', value: (u) => u.username },
               { header: 'Email', value: (u) => u.email },
-              { header: 'Expires', value: (u) => u.verifiedSubscription?.expiresAt },
+              { header: 'Next billing', value: (u) => u.verifiedSubscription?.nextBillingDate },
             ]}
           />
         </div>
@@ -132,21 +141,23 @@ export default function ListingsPage() {
       </Card>
 
       {tab === 'slips' && selected && (
-        <Card title={`Slip ${shortId(selected)}`} actions={
+        <Card className="ad-detail" title={`Slip ${shortId(selected)}`} actions={
           <span className="ad-row-actions">
-            <ActionButton onDone={() => { detail.reload(); slips.reload(); }} dialog={{
-              title: 'Set the outcome', confirmLabel: 'Set outcome', danger: true,
-              description: 'Forces the settlement of this slip. Buyers are paid or refunded according to the outcome.',
-              fields: [
-                { name: 'outcome', label: 'Outcome', type: 'select', options: [
-                  { value: 'won', label: 'Won — pay the tipster' },
-                  { value: 'lost', label: 'Lost — refund buyers' },
-                  { value: 'cancelled', label: 'Cancelled — refund buyers' },
-                ] },
-                { name: 'note', label: 'Note (required)', type: 'textarea', required: true, minLength: 10 },
-              ],
-              onConfirm: (v) => runAction(() => api.put(`/listings/${selected}/outcome`, { outcome: v.outcome, note: v.note })),
-            }}>Set outcome</ActionButton>
+            {canSettle && (
+              <ActionButton onDone={() => { detail.reload(); slips.reload(); }} dialog={{
+                title: 'Set the outcome', confirmLabel: 'Set outcome', danger: true,
+                description: 'Forces the settlement of this slip. Buyers are paid or refunded according to the outcome.',
+                fields: [
+                  { name: 'outcome', label: 'Outcome', type: 'select', options: [
+                    { value: 'won', label: 'Won — pay the tipster' },
+                    { value: 'lost', label: 'Lost — refund buyers' },
+                    { value: 'cancelled', label: 'Cancelled — refund buyers' },
+                  ] },
+                  { name: 'note', label: 'Note (required)', type: 'textarea', required: true, minLength: 10 },
+                ],
+                onConfirm: (v) => runAction(() => api.put(`/listings/${selected}/outcome`, { outcome: v.outcome, note: v.note })),
+              }}>Set outcome</ActionButton>
+            )}
             <button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => setSelected(null)}>Close</button>
           </span>
         }>

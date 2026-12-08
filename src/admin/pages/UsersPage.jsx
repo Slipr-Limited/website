@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAdminAuth } from '../AuthContext';
 import { useApi } from '../hooks';
 import { canSee, ROLES } from '../permissions';
 import { ActionButton, Badge, Card, DataTable, ExportButton, Notice, Pager, StatTile } from '../components/ui';
 import { fetchAllPages } from '../export';
-import { formatDate, formatKobo, formatNumber, shortId } from '../format';
+import { formatDate, formatKobo, formatNaira, formatNumber, shortId } from '../format';
 
 const FILTERS = [
   { key: 'all', label: 'All users' },
@@ -21,8 +22,10 @@ export default function UsersPage() {
   const isSuper = role === ROLES.SUPER;
 
   const [filter, setFilter]   = useState('all');
-  const [search, setSearch]   = useState('');
-  const [query, setQuery]     = useState('');
+  const [params] = useSearchParams();
+  const fromTopbar = params.get('q') ?? '';
+  const [search, setSearch]   = useState(fromTopbar);
+  const [query, setQuery]     = useState(fromTopbar);
   const [page, setPage]       = useState(1);
   const [selected, setSelected] = useState(null);
 
@@ -31,11 +34,19 @@ export default function UsersPage() {
   const detail = useApi(`/support/users/${selected}`, {}, { enabled: Boolean(selected) });
   const purchases = useApi(`/support/users/${selected}/purchases`, { limit: 10 }, { enabled: Boolean(selected) });
 
+  useEffect(() => {
+    if (!fromTopbar) return;
+    setSearch(fromTopbar);
+    setQuery(fromTopbar);
+    setFilter('all');
+    setPage(1);
+  }, [fromTopbar]);
+
   const submitSearch = (e) => { e.preventDefault(); setPage(1); setQuery(search.trim()); };
 
   const columns = [
     { key: 'username', header: 'User', render: (u) => (
-      <button type="button" className="ad-link" onClick={() => setSelected(u._id)}>@{u.username}</button>
+      <button type="button" className="ad-link" onClick={() => { setSelected(u._id); window.scrollTo(0, 0); }}>@{u.username}</button>
     ) },
     { key: 'email', header: 'Email' },
     { key: 'role', header: 'Type', render: (u) => u.isTipster ? 'Tipster' : 'Buyer' },
@@ -44,7 +55,8 @@ export default function UsersPage() {
         {u.isBanned && <Badge value="banned" />}
         {u.isFlagged && <Badge value="flagged" />}
         {!u.isBanned && !u.isFlagged && <Badge value="active" />}
-        {u.isVerified && <Badge value="verified" />}
+        {u.isVerified && <Badge value="verified" tone="accent" />}
+        {u.isTrusted && <Badge value="trusted" tone="warn" />}
       </span>
     ) },
     { key: 'kycStatus', header: 'KYC', render: (u) => <Badge value={u.kycStatus ?? 'none'} /> },
@@ -80,13 +92,13 @@ export default function UsersPage() {
               title: `Remove flag from @${u.username}?`, confirmLabel: 'Remove flag',
               onConfirm: () => runAction(() => api.post(`/users/${u._id}/unflag`)),
             }}>Unflag</ActionButton>}
-        {isSuper && (
+        {isSuper && (u.isVerified || hasPaidTick(u)) && (
           <ActionButton onDone={list.reload} dialog={{
-            title: `${u.isVerified ? 'Remove' : 'Grant'} blue tick for @${u.username}?`,
-            confirmLabel: u.isVerified ? 'Remove tick' : 'Grant tick',
+            title: `${u.isVerified ? 'Remove' : 'Restore'} verified tick for @${u.username}?`,
+            confirmLabel: u.isVerified ? 'Remove tick' : 'Restore tick',
             fields: [{ name: 'reason', label: 'Reason', type: 'textarea', required: true, minLength: 5 }],
             onConfirm: (v) => runAction(() => api.put(`/users/${u._id}/verify`, { isVerified: !u.isVerified, reason: v.reason })),
-          }}>{u.isVerified ? 'Remove tick' : 'Grant tick'}</ActionButton>
+          }}>{u.isVerified ? 'Remove tick' : 'Restore tick'}</ActionButton>
         )}
       </span>
     ) },
@@ -131,7 +143,7 @@ export default function UsersPage() {
       </Card>
 
       {selected && (
-        <Card title={`User ${shortId(selected)}`} actions={<button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => setSelected(null)}>Close</button>}>
+        <Card className="ad-detail" title={detail.data ? `@${detail.data.user.username}` : `User ${shortId(selected)}`} actions={<button type="button" className="ad-btn ad-btn--ghost ad-btn--sm" onClick={() => setSelected(null)}>Close</button>}>
           {detail.error && <Notice kind="error">{detail.error}</Notice>}
           {detail.data && (
             <>
@@ -145,8 +157,8 @@ export default function UsersPage() {
                 <dt>Joined</dt><dd>{formatDate(detail.data.user.createdAt)}</dd>
               </dl>
               <div className="ad-grid">
-                <StatTile label="Available balance" value={formatKobo(detail.data.wallet?.balance)} />
-                <StatTile label="In escrow" value={formatKobo(detail.data.wallet?.escrowBalance)} />
+                <StatTile label="Available balance" value={formatNaira(detail.data.wallet?.balance)} />
+                <StatTile label="In escrow" value={formatNaira(detail.data.wallet?.escrowBalance)} />
               </div>
             </>
           )}
@@ -167,6 +179,12 @@ export default function UsersPage() {
       )}
     </div>
   );
+}
+
+/** True while a subscription month has been paid for. */
+function hasPaidTick(u) {
+  const sub = u.verifiedSubscription;
+  return Boolean(sub?.isActive || (sub?.nextBillingDate && new Date(sub.nextBillingDate) > new Date()));
 }
 
 /** Wraps a write call so the dialog gets { ok, message } back. */

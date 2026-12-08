@@ -8,13 +8,15 @@
  *                                   each wrapped in a role check
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { AdminAuthProvider, useAdminAuth } from './AuthContext';
 import { SECTIONS, ROLE_LABELS, canSee } from './permissions';
 import { Forbidden, Spinner, ToastProvider } from './components/ui';
 import { SliprLogo } from './components/Logo';
+import { Icon } from './components/Icon';
+import { useApi } from './hooks';
 import LoginPage from './pages/LoginPage';
 import OverviewPage from './pages/OverviewPage';
 import UsersPage from './pages/UsersPage';
@@ -44,7 +46,7 @@ const PAGES = {
 const DESCRIPTIONS = {
   overview: 'Platform figures, revenue and recent activity.',
   users: 'Find, moderate and verify accounts.',
-  listings: 'Slips, boosts and blue-tick subscriptions.',
+  listings: 'Slips, boosts and verified subscriptions.',
   disputes: 'Escrow disputes and purchases awaiting an outcome.',
   finance: 'Withdrawals, transactions, deposits, escrow and refunds.',
   support: 'Complaints, KYC review and comment moderation.',
@@ -55,7 +57,18 @@ const DESCRIPTIONS = {
 };
 
 const initials = (name = '') => name.replace(/^@/, '').slice(0, 2).toUpperCase() || 'AD';
-const today = () => new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+const ICON_FOR = {
+  overview: 'home', users: 'users', listings: 'slip', disputes: 'shield', finance: 'cash',
+  support: 'comment', security: 'lock', admins: 'badge', audit: 'document', settings: 'settings',
+};
+
+/** How many things are waiting in each section. */
+const waiting = (stats) => ({
+  disputes: stats?.openDisputes,
+  finance: stats?.pendingWithdrawals,
+  support: (stats?.openComplaints ?? 0) + (stats?.pendingKYC ?? 0),
+});
 
 function FullScreenLoader() {
   return (
@@ -80,63 +93,80 @@ function RoleGate({ section, children }) {
   return children;
 }
 
-/** Signed-in layout: a numbered index on the left, the section heading on top. */
+/** Signed-in layout: the sections on the left, the current one's title on top. */
 function Shell() {
   const { user, logout } = useAdminAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const stats = useApi('/stats');
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
     document.title = 'Slipr Admin';
   }, []);
 
+  // Refresh the counts when moving between sections.
+  const { reload } = stats;
+  useEffect(() => { reload(); }, [location.pathname, reload]);
+
   const visible = Object.entries(SECTIONS).filter(([key]) => canSee(user?.adminRole, key));
   const currentKey = visible.find(([, s]) => s.path === location.pathname)?.[0] ?? 'overview';
   const current = SECTIONS[currentKey];
   const roleLabel = ROLE_LABELS[user?.adminRole] ?? user?.adminRole;
+  const counts = waiting(stats.data);
+
+  const findUser = (e) => {
+    e.preventDefault();
+    const q = search.trim();
+    if (!q) return;
+    setSearch('');
+    navigate(`/admin/users?q=${encodeURIComponent(q)}`);
+  };
 
   return (
     <div className="ad-shell">
       <aside className="ad-sidebar" aria-label="Admin navigation">
-        <div className="ad-sidebar__head">
-          <SliprLogo tone="dark" showTagline />
-        </div>
+        <div className="ad-sidebar__head"><SliprLogo /></div>
         <nav>
-          {visible.map(([key, s], i) => (
+          {visible.map(([key, s]) => (
             <NavLink key={key} to={s.path} end={s.path === '/admin'} className={({ isActive }) => `ad-nav${isActive ? ' is-active' : ''}`}>
-              <span className="ad-nav__num">{String(i + 1).padStart(2, '0')}</span>
+              <Icon name={ICON_FOR[key]} size={21} />
               <span>{s.label}</span>
+              {counts[key] > 0 && <span className="ad-nav__count">{counts[key]}</span>}
             </NavLink>
           ))}
         </nav>
         <div className="ad-sidebar__foot">
-          Signs out after 15 minutes without activity.
+          <div className="ad-who">
+            <span className="ad-avatar" aria-hidden="true">{initials(user?.username)}</span>
+            <span style={{ minWidth: 0 }}>
+              <span className="ad-who__name">@{user?.username}</span>
+              <span className="ad-who__role">{roleLabel}</span>
+            </span>
+          </div>
+          <button
+            type="button"
+            className="ad-btn ad-btn--ghost ad-btn--sm"
+            title="You are also signed out after 15 minutes without activity"
+            onClick={async () => { await logout(); navigate('/admin/login', { replace: true }); }}
+          >
+            Sign out
+          </button>
         </div>
       </aside>
 
       <div className="ad-main">
         <header className="ad-topbar">
-          <div className="ad-topbar__title">
-            <div className="ad-muted ad-small" style={{ fontFamily: 'var(--ad-mono)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{today()}</div>
+          <div style={{ minWidth: 0 }}>
             <h1>{current?.label ?? 'Admin'}</h1>
             <div className="ad-topbar__sub">{DESCRIPTIONS[currentKey]}</div>
           </div>
-          <div className="ad-topbar__right">
-            <div className="ad-who">
-              <span className="ad-avatar" aria-hidden="true">{initials(user?.username)}</span>
-              <span className="ad-who__text">
-                <span className="ad-who__name">@{user?.username}</span>
-                <span className="ad-who__role">{roleLabel}</span>
-              </span>
-            </div>
-            <button
-              type="button"
-              className="ad-btn ad-btn--ghost ad-btn--sm"
-              onClick={async () => { await logout(); navigate('/admin/login', { replace: true }); }}
-            >
-              Sign out
-            </button>
-          </div>
+          {canSee(user?.adminRole, 'users') && (
+            <form className="ad-search" onSubmit={findUser} role="search">
+              <Icon name="search" size={17} />
+              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Find a user" aria-label="Find a user" />
+            </form>
+          )}
         </header>
         <div className="ad-content">
           <AnimatePresence mode="wait" initial={false}>

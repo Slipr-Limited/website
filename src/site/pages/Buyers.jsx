@@ -41,7 +41,7 @@ export default function Buyers() {
               <tr><td>The slip loses</td><td>Not refunded</td><td className="teal">Back to your wallet</td></tr>
               <tr><td>Match cancelled or postponed</td><td>Not refunded</td><td className="teal">Back to your wallet</td></tr>
               <tr><td>The tipster posted an invalid code</td><td>Not refunded</td><td className="teal">Back to your wallet</td></tr>
-              <tr><td>The slip wins</td><td>Not refunded</td><td>Paid out to the tipster</td></tr>
+              <tr><td>The slip wins</td><td>Not refunded</td><td>Paid to the tipster after 24 hours</td></tr>
               <tr><td>You change your mind after unlocking</td><td>Not refunded</td><td>Not refunded</td></tr>
             </tbody>
           </table>
@@ -51,7 +51,7 @@ export default function Buyers() {
       <Band className="narrow">
         <h2>Looking out for you.</h2>
         <Rows items={[
-          ['Disputes', 'Raise one in the app if a reported result or a code looks wrong. The team reviews it, usually within 24 hours.'],
+          ['Disputes', 'Report a wrong result or code from your purchase. The money stays held while the team reviews it, usually within 24 hours.'],
           ['Reporting', 'Report a tipster or a slip from inside the app.'],
           ['Reviews', 'Buyers rate the tipsters they have bought from.'],
           ['Payments', 'Card payments are handled by Flutterwave. Slipr does not store your card number.'],

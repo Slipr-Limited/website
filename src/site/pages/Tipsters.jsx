@@ -44,7 +44,7 @@ export default function Tipsters() {
         <div className="steps">
           <div><em>1</em><h3>Open a tipster account</h3><span className="muted">Username, email and password. Add a photo and a short bio so buyers know your game.</span></div>
           <div><em>2</em><h3>Post before kickoff</h3><span className="muted">Share the code, bookmaker, odds and games. Make it paid, or free to grow your following.</span></div>
-          <div><em>3</em><h3>Win and withdraw</h3><span className="muted">₦900 per buyer lands in your wallet. Withdraw to your bank from ₦1,000.</span></div>
+          <div><em>3</em><h3>Win and withdraw</h3><span className="muted">₦900 per buyer lands in your wallet 24 hours after the win. Withdraw to your bank from ₦1,000.</span></div>
         </div>
       </Band>
 

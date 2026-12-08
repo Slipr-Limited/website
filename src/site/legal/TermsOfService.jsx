@@ -42,12 +42,14 @@ export default function TermsOfService() {
 
       <h2 id="tos-escrow">4. Escrow and Payment System</h2>
       <p>When a Buyer unlocks a slip, <strong>₦100</strong> is immediately and irrevocably paid to Slipr as a platform fee. The remaining <strong>₦1,000</strong> (or configured escrow amount) is held by Slipr in escrow on behalf of the transaction parties.</p>
+      <p>A paid slip is locked and can no longer be bought once its first game starts. Free tips stay open. A payment that arrives after a slip has locked is returned in full to the Buyer&apos;s wallet.</p>
       <p>Escrow release conditions:</p>
       <ul>
-        <li><strong>Win:</strong> Result is confirmed automatically via live sports data. Upon verification, ₦900 is released to the Tipster wallet (Slipr retains a 10% commission of ₦100).</li>
+        <li><strong>Win:</strong> Result is confirmed automatically via live sports data. The escrow is then held for 24 hours, after which ₦900 is released to the Tipster wallet (Slipr retains a 10% commission of ₦100) unless the purchase has been disputed.</li>
         <li><strong>Loss:</strong> Upon confirmed loss result, escrow is automatically refunded to the Buyer's wallet.</li>
-        <li><strong>Unverifiable result:</strong> If a result cannot be confirmed within 4 hours of event conclusion, the escrow defaults to a Buyer refund.</li>
-        <li><strong>Dispute:</strong> Escrow is held pending Slipr's review, which will be completed within 24 hours.</li>
+        <li><strong>Result not available:</strong> If live data cannot confirm a result, the escrow stays held until Slipr&apos;s team confirms it.</li>
+        <li><strong>Settlement basis:</strong> Football picks are settled on the score after 90 minutes plus stoppage time. Extra time and penalty shootouts do not count.</li>
+        <li><strong>Dispute:</strong> Escrow is held pending Slipr's review, which will be completed within 24 hours. A dispute may be raised up to 7 days after a purchase is settled.</li>
       </ul>
 
       <h2 id="tos-tipsters">5. Tipster Obligations</h2>

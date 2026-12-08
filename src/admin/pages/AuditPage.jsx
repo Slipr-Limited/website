@@ -54,7 +54,7 @@ export default function AuditPage() {
             { key: 'createdAt', header: 'When', render: (e) => formatDate(e.createdAt) },
             { key: 'admin', header: 'Admin', render: (e) => (e.admin?.username ? `@${e.admin.username}` : '—') },
             { key: 'role', header: 'Role', render: (e) => label(e.adminRole) },
-            { key: 'action', header: 'Action', render: (e) => <Badge value={e.action === 'login' ? 'active' : 'muted'} /> },
+            { key: 'action', header: 'Action', render: (e) => <Badge tone={e.action === 'login' ? 'accent' : 'muted'} text={e.action === 'login' ? 'Sign-in' : 'Change'} /> },
             { key: 'route', header: 'Request', render: (e) => (
               e.route ? <code className="ad-code">{e.method} {e.route.replace('/api/admin', '')}</code> : '—'
             ) },

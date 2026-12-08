@@ -28,10 +28,9 @@ export default function RefundPolicy() {
       <h2 id="rp-escrow">3. Escrow Amount — Refund Conditions</h2>
       <p>The ₦1,000 (or configured escrow amount) is refunded to the Buyer's in-app wallet under the following conditions:</p>
       <ul>
-        <li>The slip event result in a loss</li>
-        <li>The event is postponed, cancelled, or abandoned without a result</li>
+        <li>The slip loses</li>
+        <li>Every game on the slip is cancelled, awarded without being played, or postponed or abandoned and not played within 48 hours. If only some games are called off, those games are removed and the slip is settled on the rest</li>
         <li>The Tipster submits an invalid or incorrect slip code (verified by Slipr)</li>
-        <li>The event result cannot be verified via live sports data within 4 hours of event conclusion</li>
         <li>Slipr's dispute resolution team rules in the Buyer's favour</li>
       </ul>
 
@@ -42,19 +41,20 @@ export default function RefundPolicy() {
         </thead>
         <tbody>
           <tr><td>Slip loses</td><td>Non-refundable</td><td>Refunded to Buyer wallet</td></tr>
-          <tr><td>Slip wins</td><td>Non-refundable</td><td>₦900 released to Tipster; ₦100 Slipr commission</td></tr>
+          <tr><td>Slip wins</td><td>Non-refundable</td><td>Held for 24 hours, then ₦900 released to Tipster; ₦100 Slipr commission</td></tr>
           <tr><td>Event cancelled/postponed</td><td>Non-refundable</td><td>Refunded to Buyer wallet</td></tr>
           <tr><td>Invalid slip code (tipster error)</td><td>Non-refundable</td><td>Refunded to Buyer wallet</td></tr>
           <tr><td>Buyer changes mind after unlock</td><td>Non-refundable</td><td>Non-refundable (code revealed)</td></tr>
           <tr><td>Result under dispute — Buyer wins</td><td>Non-refundable</td><td>Refunded to Buyer wallet</td></tr>
           <tr><td>Result under dispute — Tipster wins</td><td>Non-refundable</td><td>Released to Tipster wallet</td></tr>
-          <tr><td>Result unverifiable via live data</td><td>Non-refundable</td><td>Refunded to Buyer wallet</td></tr>
+          <tr><td>Result not available from live data</td><td>Non-refundable</td><td>Held until our team confirms the result</td></tr>
         </tbody>
       </table>
 
       <h2 id="rp-timeline">5. Refund Processing Timeline</h2>
       <ul>
         <li><strong>Automatic refunds (loss/cancellation):</strong> Credited to Buyer wallet within 15 minutes of verification</li>
+        <li><strong>Winning slips:</strong> The money is held for 24 hours before the Tipster is paid. Report a problem within that time to keep it held until our team decides. A problem can still be reported up to 7 days after a purchase is settled</li>
         <li><strong>Disputed results:</strong> Resolved and processed within 24 hours of dispute being raised</li>
         <li><strong>Invalid code refunds:</strong> Processed within 4 business hours of a verified complaint</li>
         <li><strong>Where refunds go:</strong> Every refund is credited to your Slipr wallet in the app. It is not sent to your bank account or card</li>

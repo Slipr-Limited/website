@@ -16,11 +16,14 @@ export function useApi(url, params = {}, { enabled = true } = {}) {
   const [error, setError]     = useState(null);
   const [tick, setTick]       = useState(0);
   const latest = useRef(0);
+  const loadedUrl = useRef(url);
   const key = JSON.stringify(params);
 
   useEffect(() => {
     if (!enabled) return undefined;
     const id = ++latest.current;
+    // A different record: drop the old one so nothing acts on the wrong data.
+    if (loadedUrl.current !== url) { loadedUrl.current = url; setData(null); }
     setLoading(true);
     setError(null);
     api.get(url, { params: JSON.parse(key) })

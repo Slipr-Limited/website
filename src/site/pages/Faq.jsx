@@ -17,8 +17,9 @@ const FAQ = {
     ['How do I choose a tipster?', 'Look at the win rate across many slips, recent form and buyer reviews. The gold trusted tick shows months of history; the teal verified tick is paid for. Neither means someone will win.'],
   ]],
   tipsters: ['Tipsters', [
-    ['When am I paid?', 'After your slip is settled as a win, ₦900 per buyer is added to your wallet.'],
-    ['How are results checked?', 'Tracked slips are settled automatically from match data. On other slips you report the result after the games, and buyers can dispute it.'],
+    ['When am I paid?', '24 hours after your slip is settled as a win, ₦900 per buyer is added to your wallet. A disputed sale waits for the team’s decision.'],
+    ['Can I buy a slip after a game has started?', 'No. A paid slip locks when its first game kicks off. Free tips stay open.'],
+    ['How are results checked?', 'Automatically from match data, on the score after 90 minutes. Extra time and penalties do not count. If the data cannot settle a game, our team checks it.'],
     ['Can I delete a slip someone bought?', 'No. Once it has been bought it stays, and the result counts on your record.'],
     ['How do I get the verified tick?', 'Subscribe for ₦21,000 a month from your wallet. It helps your slips get more views and puts you first in the support queue.'],
     ['How do I get the trusted tick?', 'You cannot buy it. It takes 3 months on Slipr and 20 winning tracked slips in a row, with results from match data, on an account in good standing.'],
@@ -31,7 +32,7 @@ const FAQ = {
     ['What if a withdrawal is stuck?', 'The app shows its status. If it has not reached your bank after 24 hours, contact support.'],
   ]],
   safety: ['Safety', [
-    ['What if a result looks wrong?', 'Raise a dispute in the app. The Slipr team reviews it, usually within 24 hours.'],
+    ['What if a result looks wrong?', 'Report it from the purchase in the app, ideally within 24 hours while the money is still held. The Slipr team reviews it, usually within 24 hours.'],
     ['Can a tipster run off with my money?', 'The ₦1,000 is held by Slipr, not the tipster, until the slip is settled.'],
     ['How do I report someone?', 'Use Report on a profile or slip, or email info@slipr.ng.'],
     ['Is there help for problem gambling?', 'Yes. Visit BeGambleAware.org. If betting has stopped being fun, stop and speak to someone.'],

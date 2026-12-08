@@ -20,7 +20,7 @@ const TABS = [
 ];
 
 const WITHDRAWAL_STATUSES = ['pending', 'processing', 'success', 'failed'];
-const TX_TYPES = ['', 'deposit', 'withdrawal', 'purchase', 'sale', 'refund', 'payout', 'escrow_release', 'escrow_hold'];
+const TX_TYPES = ['', 'deposit', 'withdrawal', 'purchase', 'platform_fee', 'escrow_hold', 'escrow_release', 'earning', 'refund'];
 
 const who = (u) => (u?.username ? `@${u.username}` : shortId(u));
 

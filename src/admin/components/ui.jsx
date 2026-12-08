@@ -1,6 +1,5 @@
 /**
- * admin/components/ui.jsx — Shared admin UI. Same props as before. Sections are cream
- * betting slips on the green ground; figures are small tickets; status uses the app's colours.
+ * admin/components/ui.jsx — Shared admin UI, used by every section.
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -85,12 +84,12 @@ const BADGE_TONES = {
   dismissed: 'muted', cancelled: 'muted', refunded: 'muted', expired: 'muted', inactive: 'muted',
 };
 
-export function Badge({ value, tone }) {
+export function Badge({ value, tone, text }) {
   const t = tone ?? BADGE_TONES[value] ?? 'muted';
-  return <span className={`ad-badge ad-badge--${t}`}>{humanise(value) || '—'}</span>;
+  return <span className={`ad-badge ad-badge--${t}`}>{text ?? (humanise(value) || '—')}</span>;
 }
 
-/** A section printed as a slip: cream paper, a tear line under the heading. */
+/** A section of a page. */
 export function Card({ title, subtitle, actions, children, className = '' }) {
   return (
     <section className={`ad-card ${className}`}>
@@ -109,8 +108,8 @@ export function Card({ title, subtitle, actions, children, className = '' }) {
 }
 
 /**
- * A figure on its own small ticket. Numbers roll up once; text values appear as they are.
- * `accent` makes the ticket brand-teal, for the one figure that matters most.
+ * A labelled figure. Numbers roll up once; text values appear as they are.
+ * `accent` colours the figure teal, for the one that matters most.
  */
 export function StatTile({ label: text, value, hint, accent = false }) {
   const numeric = typeof value === 'number' ? value : null;

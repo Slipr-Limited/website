@@ -1,13 +1,18 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { useAdminAuth } from '../AuthContext';
 import { useApi } from '../hooks';
 import { canSee } from '../permissions';
-import { Card, DataTable, ExportButton, Notice, StatGrid, StatTile, PageHero, Badge } from '../components/ui';
+import { ExportButton, Notice, SkeletonRows, StatTile } from '../components/ui';
 import { BarChart } from '../components/Chart';
+import { Icon } from '../components/Icon';
 import { formatNaira, formatNumber } from '../format';
 
+const plural = (n, one, many = `${one}s`) => `${formatNumber(n)} ${n === 1 ? one : many}`;
+const sum = (rows, key) => rows.reduce((total, r) => total + (Number(r[key]) || 0), 0);
+
 export default function OverviewPage() {
-  const { role, user } = useAdminAuth();
+  const { role } = useAdminAuth();
   const stats    = useApi('/stats');
   const revenue  = useApi('/finance/revenue', { days: 30 }, { enabled: canSee(role, 'finance') });
   const security = useApi('/security/summary', { hours: 24 }, { enabled: canSee(role, 'security') });
@@ -15,41 +20,41 @@ export default function OverviewPage() {
 
   const s = stats.data;
   const daily = revenue.data?.daily ?? [];
-  const uptimeMinutes = Math.round((health.data?.uptimeSeconds ?? 0) / 60);
+
+  // What is waiting on someone with this role. Figures the server does not send are left out.
+  const tasks = s ? [
+    { section: 'disputes', icon: 'shield', count: s.openDisputes, title: `${plural(s.openDisputes, 'dispute')} waiting for a ruling`, text: 'Rulings are due within 24 hours', action: 'Review' },
+    { section: 'disputes', icon: 'clock', count: s.stuckSlips, title: `${plural(s.stuckSlips, 'slip')} without a result`, text: 'Open Disputes, then Awaiting outcome', action: 'Settle' },
+    { section: 'finance', icon: 'withdraw', count: s.pendingWithdrawals, title: `${plural(s.pendingWithdrawals, 'withdrawal')} to approve`, text: 'Tipsters are waiting for their money', action: 'Open' },
+    { section: 'support', icon: 'comment', count: s.openComplaints, title: `${plural(s.openComplaints, 'support message')} waiting`, text: 'Verified subscribers are listed first', action: 'Open' },
+    { section: 'support', icon: 'user', count: s.pendingKYC, title: `${plural(s.pendingKYC, 'identity check')} to review`, text: 'Open Support, then KYC review', action: 'Open' },
+    { section: 'users', icon: 'flag', count: s.flaggedUsers, title: `${plural(s.flaggedUsers, 'flagged account')}`, text: 'Open Users, then Flagged', action: 'Look' },
+  ].filter((t) => t.count > 0 && canSee(role, t.section)) : [];
+
+  const sections = { disputes: '/admin/disputes', finance: '/admin/finance', support: '/admin/support', users: '/admin/users' };
 
   return (
-    <>
-      <PageHero
-        title={`Welcome, @${user?.username ?? 'admin'}`}
-        text={`Signed in as ${role?.replace('_', ' ') ?? 'admin'}.`}
-      >
-        <span>{health.data ? `Server up ${uptimeMinutes} min` : 'Checking server'}</span>
-        <span>{health.data?.mongoStatus === 'connected' ? 'Database connected' : ''}</span>
-      </PageHero>
+    <div className="ad-overview">
+      <div>
+        <h2 className="ad-section-title">Needs you now</h2>
+        {stats.error && <div className="ad-pad"><Notice kind="error">{stats.error}</Notice></div>}
+        {!s && stats.loading && <div className="ad-pad"><SkeletonRows rows={3} /></div>}
+        {s && !tasks.length && <p className="ad-task ad-muted">Nothing is waiting on you.</p>}
+        {tasks.map((t) => (
+          <div className="ad-task" key={t.title}>
+            <Icon name={t.icon} size={22} />
+            <div><b>{t.title}</b><span className="ad-muted">{t.text}</span></div>
+            <Link className="ad-btn ad-btn--ghost ad-btn--sm" to={sections[t.section]}>{t.action}</Link>
+          </div>
+        ))}
 
-      {stats.error && <Notice kind="error">{stats.error}</Notice>}
-
-      {s && (
-        <StatGrid cols={4}>
-          <StatTile label="Users" value={formatNumber(s.totalUsers)} hint={`${formatNumber(s.totalTipsters)} tipsters`} />
-          <StatTile label="Slips posted" value={formatNumber(s.totalListings)} hint="All time" />
-          <StatTile label="Live slips" value={formatNumber(s.activeListings)} hint="Open for purchase" />
-          <StatTile label="Purchases" value={formatNumber(s.totalPurchases)} hint="All time" />
-          <StatTile label="Open disputes" value={formatNumber(s.openDisputes)} hint="Waiting for a ruling" />
-          <StatTile label="Pending withdrawals" value={formatNumber(s.pendingWithdrawals)} hint="Awaiting approval" />
-          <StatTile label="Banned" value={formatNumber(s.bannedUsers)} hint="Currently suspended" />
-          <StatTile label="Flagged" value={formatNumber(s.flaggedUsers)} hint="Needs review" />
-        </StatGrid>
-      )}
-
-      {canSee(role, 'finance') && (
-        <div className="ad-split">
-          <Card
-            title="Revenue"
-            subtitle="Daily platform revenue, last 30 days"
-            actions={
+        {canSee(role, 'finance') && (
+          <section className="ad-card">
+            <header className="ad-card__head">
+              <h2>Revenue <span className="ad-muted" style={{ fontWeight: 400, fontSize: 13 }}>last 30 days</span></h2>
               <ExportButton
                 filename="revenue-30-days"
+                label="Export"
                 load={async () => daily}
                 columns={[
                   { header: 'Day', value: (r) => r.date },
@@ -57,59 +62,47 @@ export default function OverviewPage() {
                   { header: 'Revenue (NGN)', value: (r) => r.revenue },
                 ]}
               />
-            }
-          >
-            {revenue.error ? <Notice kind="error">{revenue.error}</Notice> : (
-              <>
-                <dl className="ad-kv" style={{ maxWidth: 420 }}>
-                  <dt>All-time revenue</dt><dd>{revenue.data ? formatNaira(revenue.data.totalRevenue) : '—'}</dd>
-                  <dt>Purchases</dt><dd>{revenue.data ? formatNumber(revenue.data.totalPurchases) : '—'}</dd>
-                </dl>
-                <BarChart label="Daily revenue" format={formatNaira} data={daily.map((d) => ({ label: d.date, value: d.revenue }))} />
-              </>
-            )}
-          </Card>
+            </header>
+            {revenue.error
+              ? <Notice kind="error">{revenue.error}</Notice>
+              : <BarChart label="Daily platform revenue" format={formatNaira} data={daily.map((d) => ({ label: d.date, value: d.revenue }))} />}
+          </section>
+        )}
+      </div>
 
-          <Card title="Latest days" subtitle="Most recent first">
-            <DataTable
-              loading={revenue.loading}
-              rows={daily.slice().reverse().slice(0, 10)}
-              rowKey="date"
-              emptyText="No sales in this window"
-              columns={[
-                { key: 'date', header: 'Day' },
-                { key: 'purchases', header: 'Sales', render: (r) => formatNumber(r.purchases) },
-                { key: 'revenue', header: 'Revenue', render: (r) => formatNaira(r.revenue) },
-              ]}
-            />
-          </Card>
-        </div>
-      )}
-
-      {canSee(role, 'security') && (
-        <div className="ad-grid ad-grid--two">
-          <Card title="Server">
-            {health.error ? <Notice kind="error">{health.error}</Notice> : health.data && (
-              <dl className="ad-kv">
-                <dt>Database</dt><dd><Badge value={health.data.mongoStatus === 'connected' ? 'active' : 'failed'} /></dd>
-                <dt>Cache</dt><dd><Badge value={health.data.redisStatus === 'ready' ? 'active' : 'muted'} /> <span className="ad-muted ad-small">{health.data.redisStatus}</span></dd>
-                <dt>Uptime</dt><dd>{uptimeMinutes} minutes</dd>
-              </dl>
+      <aside className="ad-overview__side">
+        {canSee(role, 'finance') && revenue.data && (
+          <>
+            <StatTile label="Revenue, 30 days" value={formatNaira(sum(daily, 'revenue'))} hint={`${formatNaira(revenue.data.totalRevenue)} all time`} />
+            <StatTile label="Sales, 30 days" value={formatNumber(sum(daily, 'purchases'))} />
+          </>
+        )}
+        {s && (
+          <>
+            {s.escrowHeld !== undefined && <StatTile label="Held in escrow" value={formatNaira(s.escrowHeld)} />}
+            {s.refundsPaidBySlipr !== undefined && <StatTile label="Refunds paid by Slipr" value={formatNaira(s.refundsPaidBySlipr)} hint="Disputes lost after the tipster was paid" />}
+            <StatTile label="Users" value={formatNumber(s.totalUsers)} hint={`${formatNumber(s.totalTipsters)} tipsters · ${formatNumber(s.bannedUsers)} banned`} />
+            <StatTile label="Live slips" value={formatNumber(s.activeListings)} hint={`${formatNumber(s.totalListings)} posted all time`} />
+            <StatTile label="Purchases, all time" value={formatNumber(s.totalPurchases)} />
+          </>
+        )}
+        {canSee(role, 'security') && health.data && (
+          <div className="ad-health">
+            <span>
+              <Icon name={health.data.mongoStatus === 'connected' ? 'check-circle' : 'warning'} />
+              Database {health.data.mongoStatus}
+            </span>
+            <span>
+              <Icon name={health.data.redisStatus === 'ready' ? 'check-circle' : 'warning'} />
+              Cache {health.data.redisStatus === 'ready' ? 'connected' : 'unavailable'}
+            </span>
+            <span><Icon name="clock" />Server up {Math.round((health.data.uptimeSeconds ?? 0) / 60)} min</span>
+            {security.data && (
+              <span><Icon name="lock" />{formatNumber(security.data.counts?.failed_admin_login)} failed admin sign-ins today</span>
             )}
-          </Card>
-
-          <Card title="Security" subtitle="Last 24 hours">
-            {security.error ? <Notice kind="error">{security.error}</Notice> : security.data && (
-              <dl className="ad-kv">
-                <dt>Events</dt><dd>{formatNumber(security.data.totalEvents)}</dd>
-                <dt>Failed admin sign-ins</dt><dd>{formatNumber(security.data.counts?.failed_admin_login)}</dd>
-                <dt>Failed user sign-ins</dt><dd>{formatNumber(security.data.counts?.failed_login)}</dd>
-                <dt>Blocked addresses</dt><dd>{formatNumber(security.data.blockedIPCount)}</dd>
-              </dl>
-            )}
-          </Card>
-        </div>
-      )}
-    </>
+          </div>
+        )}
+      </aside>
+    </div>
   );
 }

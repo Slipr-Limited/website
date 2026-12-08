@@ -6,14 +6,14 @@ const FLOWS = {
     ['Browse tipsters', 'Look at win rate, streaks, past slips and reviews before you spend anything.'],
     ['Unlock a slip for ₦1,100', '₦100 is the platform fee. ₦1,000 is held in escrow, not paid to the tipster.'],
     ['Get the code', 'The betting code appears straight away. Play it on the bookmaker named on the slip, before kickoff.'],
-    ['If it wins', 'The tipster is paid from escrow. Whatever your own bet wins is yours, paid by your bookmaker.'],
+    ['If it wins', 'The money waits 24 hours, then the tipster is paid. Whatever your own bet wins is yours, paid by your bookmaker.'],
     ['If it loses', '₦1,000 is refunded to your Slipr wallet. The ₦100 fee is not refunded.'],
   ],
   tipsters: [
     ['Create a tipster account', 'Sign up in the app with a username, email and password. You must be 18 or older.'],
     ['Post your slip', 'Add the code, the bookmaker, the odds and your games. The code stays hidden until someone pays.'],
     ['Buyers unlock it', 'Each buyer pays ₦1,100. ₦1,000 of it is held in escrow until the result.'],
-    ['Your slip wins', 'You receive ₦900 for every buyer. Slipr keeps ₦100 as commission.'],
+    ['Your slip wins', 'You receive ₦900 for every buyer, 24 hours after the result. Slipr keeps ₦100 as commission.'],
     ['Withdraw', 'Send your balance to a Nigerian bank account. The minimum is ₦1,000.'],
   ],
 };
@@ -41,9 +41,9 @@ export default function HowItWorks() {
         <div>
           <h2>Who settles a slip?</h2>
           <Rows items={[
-            ['Tracked slips', 'Built from listed fixtures. They are settled automatically from match data.'],
-            ['Other slips', 'The tipster reports the result after the games, and the money is released or refunded on that report.'],
-            ['Something looks wrong', 'If a reported result is wrong, raise a dispute in the app. The Slipr team reviews it, usually within 24 hours.'],
+            ['Match data', 'Slips are built from listed fixtures and settled automatically on the 90-minute score.'],
+            ['Called-off games', 'A cancelled game is removed from the slip. If every game is called off, you get ₦1,000 back.'],
+            ['Something looks wrong', 'Report it in the app. The money stays held while the Slipr team reviews it, usually within 24 hours.'],
           ]} />
         </div>
       </Band>

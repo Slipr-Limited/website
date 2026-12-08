@@ -115,27 +115,20 @@ export default function LoginPage() {
   return (
     <main className="ad-login">
       <section className="ad-login__brand">
-        <SliprLogo tone="dark" showTagline />
+        <SliprLogo />
 
         <div>
           <h2 className="ad-login__headline">Every slip, <em>every naira</em>, on record.</h2>
           <p className="ad-login__lede">
             Payments, disputes, verification and security, managed from one console. Every change you make here is recorded.
           </p>
-          <dl className="ad-kv ad-login__kv">
-            <dt>Environment</dt><dd>Production</dd>
-            <dt>Connection</dt><dd>Encrypted</dd>
-            <dt>Two-factor</dt><dd>Required for all roles except super admin</dd>
-          </dl>
         </div>
 
-        <p className="ad-small ad-muted ad-footnote">Authorised staff only.</p>
+        <p className="ad-small ad-login__foot">Authorised staff only. Two-factor is required for every role except super admin.</p>
       </section>
 
       <section className="ad-login__side">
         <div className="ad-login__panel">
-          <SliprLogo tone="light" />
-          <hr className="ad-login__perf" />
           {step === 'credentials' && (
             <Fade>
               <form onSubmit={submitCredentials} className="ad-stack" style={{ gap: 22 }}>
@@ -149,21 +142,19 @@ export default function LoginPage() {
                 </label>
                 <label className="ad-field">
                   <span>Password</span>
-                  <span className="ad-row-end" style={{ position: 'relative', flexWrap: 'nowrap' }}>
+                  <span className="ad-password">
                     <input
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      style={{ paddingRight: 56 }}
                     />
                     <button
                       type="button"
                       className="ad-link"
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      style={{ position: 'absolute', right: 0, bottom: 9 }}
                     >
                       {showPassword ? 'Hide' : 'Show'}
                     </button>
