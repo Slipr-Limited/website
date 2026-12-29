@@ -14,9 +14,9 @@ export default function Home() {
       <Band>
         <h2>Three steps.<br />No stories.</h2>
         <div className="steps">
-          <div><em>1</em><h3>Check the record</h3><span className="muted">Win rate, streaks and past slips sit on the tipster&apos;s profile.</span></div>
-          <div><em>2</em><h3>Unlock for ₦1,100</h3><span className="muted">₦100 is our fee. ₦1,000 waits in escrow, not in the tipster&apos;s pocket.</span></div>
-          <div><em>3</em><h3>The result decides</h3><span className="muted">Win and the tipster is paid. Lose and ₦1,000 returns to your wallet.</span></div>
+          <div><em>1</em><h3>Check the record</h3><span className="muted">Profit, last 10 results and every past slip sit on the tipster&apos;s page. Losses can&apos;t be deleted.</span></div>
+          <div><em>2</em><h3>Unlock from ₦1,100</h3><span className="muted">On a ₦1,100 slip, ₦100 is our fee. ₦1,000 waits in escrow, not in the tipster&apos;s pocket.</span></div>
+          <div><em>3</em><h3>The result decides</h3><span className="muted">Win and the tipster is paid. Lose and ₦1,000 returns to your wallet, ready to withdraw.</span></div>
         </div>
         <div className="actions"><Link to="/how-it-works" className="btn ghost">See how it works</Link></div>
       </Band>
@@ -30,10 +30,10 @@ export default function Home() {
       </Band>
 
       <Band className="split">
-        <Phones shots={[[profile, 'A tipster profile with win rate and streaks'], [myslips, 'A tipster’s list of slips and results']]} />
+        <Phones shots={[[profile, 'A tipster profile showing profit and the last 10 results'], [myslips, 'A tipster’s list of slips and results']]} />
         <div>
           <h2>Good at picking? Get paid for it.</h2>
-          <p className="lead">Post your slip before kickoff and earn ₦900 for every buyer when it wins. Your record builds your following.</p>
+          <p className="lead">Post your slip before kickoff and earn ₦900 for every buyer when a ₦1,100 slip wins. As your record grows, you can charge more.</p>
           <div className="actions"><Link to="/tipsters" className="btn light">Become a tipster</Link></div>
         </div>
       </Band>

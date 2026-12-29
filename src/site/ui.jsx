@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import ICONS from './icons';
 import { STORE_LINKS } from './links';
+import { Pro, Results } from './RecordParts';
 import lounge from './assets/lounge.webp';
 
 const NAV = [
@@ -57,26 +58,24 @@ const Nav = () => {
   );
 };
 
-// The home page poster: headline, the man on his beanbag and a sample slip.
+// The home page poster: headline, the man on his beanbag and an example record.
 export const HomeHero = () => (
   <div className="hero">
     <Nav />
     <div className="wrap">
-      <div className="hero-body">
-        <h1>Bet smarter.<br /><span>Together.</span></h1>
-        <p>Follow tipsters with a record you can check. If a slip you buy loses, ₦1,000 comes back to you.</p>
+      <div className="hero-body proof">
+        <h1>See their real record. <span>They only get paid if you win.</span></h1>
+        <p>Every win and loss stays on a tipster&apos;s page. If the slip loses, ₦1,000 of your ₦1,100 comes back.</p>
         <div className="actions">
           <GetApp />
           <Link to="/tipsters" className="btn onteal">I&apos;m a tipster</Link>
         </div>
         <img className="hero-man" src={lounge} alt="A man relaxing on a green beanbag" width="1548" height="1014" />
-        <div className="float" aria-label="Example of a locked slip">
-          <div className="name">kunle_picks <Icon name="verified" size={16} color="#00c2a8" /></div>
-          <div className="odds">
-            <b>12.45</b><span className="muted">odds</span>
-            <span style={{ marginLeft: 'auto' }}><Icon name="lock" size={19} color="#8b9196" /></span>
-          </div>
-          <div className="muted" style={{ fontSize: 13 }}>Example slip</div>
+        <div className="sample" aria-label="Example of a tipster record">
+          <div className="name">kunle_picks <Pro /><span className="muted">Example</span></div>
+          <b>+₦17,350</b>
+          <div className="muted">120 slips at ₦1,000 each, before slip prices</div>
+          <Results results={[...'LWLLWLWLLW']} />
         </div>
       </div>
     </div>

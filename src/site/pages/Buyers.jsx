@@ -7,27 +7,27 @@ import wallet from '../assets/app-wallet.webp';
 export default function Buyers() {
   return (
     <>
-      <PageHero title="Buy the slip." accent="Keep your cover." text="If the prediction does not come through, ₦1,000 comes back to your wallet." />
+      <PageHero title="Buy the slip." accent="Keep your cover." text="If a ₦1,100 slip loses, ₦1,000 comes back to your wallet, and you can withdraw it." />
 
       <Band className="split">
         <div>
           <h2>Read before you pay.</h2>
           <p className="lead">Odds, games, kickoff times and the tipster&apos;s record are all visible. Only the code is locked.</p>
           <Ticks items={[
-            ['trending', 'Win rate over many slips says more than one big win'],
+            ['trending', 'Look at profit over many slips, not one big win'],
             ['clock', 'Check kickoff times: a game that has started cannot be played'],
             ['star', 'Read what other buyers wrote in their reviews'],
-            ['verified', 'The teal verified tick is paid for. It helps a tipster get seen'],
+            ['trending', 'The grey PRO label is paid for. It helps a tipster get seen'],
             ['shield-check', 'The gold trusted tick takes 20 wins in a row and cannot be bought'],
           ]} />
         </div>
-        <Phones shots={[[profile, 'A tipster profile with win rate and streaks'], [slip, 'A slip showing games and odds before unlocking']]} />
+        <Phones shots={[[profile, 'A tipster profile with their record'], [slip, 'A slip showing games and odds before unlocking']]} />
       </Band>
 
       <Band className="split">
         <Phones shots={[[wallet, 'The Slipr wallet with a ₦1,000 refund']]} />
         <div>
-          <h2>What ₦1,100 buys.</h2>
+          <h2>Where ₦1,100 goes.</h2>
           <Money rows={[['Platform fee, not refunded', '₦100'], ['Held in escrow', '₦1,000'], ['Refunded if the slip loses', '₦1,000', true]]} />
         </div>
       </Band>
@@ -36,7 +36,7 @@ export default function Buyers() {
         <h2>When money comes back.</h2>
         <div className="table-scroll">
           <table>
-            <thead><tr><th>What happened</th><th>₦100 fee</th><th>₦1,000 escrow</th></tr></thead>
+            <thead><tr><th>What happened</th><th>Platform fee</th><th>Money in escrow</th></tr></thead>
             <tbody>
               <tr><td>The slip loses</td><td>Not refunded</td><td className="teal">Back to your wallet</td></tr>
               <tr><td>Match cancelled or postponed</td><td>Not refunded</td><td className="teal">Back to your wallet</td></tr>

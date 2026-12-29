@@ -20,7 +20,7 @@ export const tocSections = [
 export default function TermsOfService() {
   return (
     <div className="prose">
-      <p><strong>Last updated: December 8, 2026</strong></p>
+      <p><strong>Last updated: December 29, 2026</strong></p>
 
       <h2 id="tos-acceptance">1. Acceptance of Terms</h2>
       <p>By creating an account on Slipr or using the Slipr mobile application ("Platform"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree, you must not use the Platform. These Terms constitute a legally binding agreement between you and Slipr Technologies Ltd ("Slipr", "we", "us", or "our"), a company registered in Nigeria.</p>
@@ -41,11 +41,13 @@ export default function TermsOfService() {
       <p>You may not create more than one account per person. Multiple accounts created to circumvent bans, game the reputation system, or manipulate escrow will result in permanent termination of all associated accounts.</p>
 
       <h2 id="tos-escrow">4. Escrow and Payment System</h2>
-      <p>When a Buyer unlocks a slip, <strong>₦100</strong> is immediately and irrevocably paid to Slipr as a platform fee. The remaining <strong>₦1,000</strong> (or configured escrow amount) is held by Slipr in escrow on behalf of the transaction parties.</p>
+      <p>When a Buyer unlocks a slip, a platform fee is immediately and irrevocably paid to Slipr: <strong>₦100</strong> on a standard ₦1,100 slip, or 10% of the price on slips above ₦1,100. The remainder (<strong>₦1,000</strong> on a ₦1,100 slip) is held by Slipr in escrow on behalf of the transaction parties.</p>
+      <p>Tipsters may charge up to ₦1,100, up to ₦2,500 after 100 settled slips, and up to ₦5,000 after 300 settled slips while in profit. Only slips whose odds Slipr read from the booking code count towards these limits. The price and the refundable amount are shown before payment.</p>
+      <p>Buyers and Tipsters may withdraw their available balance, from ₦1,000, to a Nigerian bank account in their own name. Later withdrawals must go to an account in the same name as the first. Money held in escrow cannot be withdrawn.</p>
       <p>A paid slip is locked and can no longer be bought once its first game starts. Free tips stay open. A payment that arrives after a slip has locked is returned in full to the Buyer&apos;s wallet.</p>
       <p>Escrow release conditions:</p>
       <ul>
-        <li><strong>Win:</strong> Result is confirmed automatically via live sports data. The escrow is then held for 24 hours, after which ₦900 is released to the Tipster wallet (Slipr retains a 10% commission of ₦100) unless the purchase has been disputed.</li>
+        <li><strong>Win:</strong> Result is confirmed automatically via live sports data. The escrow is then held for 24 hours, after which it is released to the Tipster wallet less Slipr&apos;s 10% commission (₦100 on a ₦1,100 slip) unless the purchase has been disputed.</li>
         <li><strong>Loss:</strong> Upon confirmed loss result, escrow is automatically refunded to the Buyer's wallet.</li>
         <li><strong>Result not available:</strong> If live data cannot confirm a result, the escrow stays held until Slipr&apos;s team confirms it.</li>
         <li><strong>Settlement basis:</strong> Football picks are settled on the score after 90 minutes plus stoppage time. Extra time and penalty shootouts do not count.</li>
@@ -58,7 +60,8 @@ export default function TermsOfService() {
         <li>Post only legitimate, original slip codes that you have personally selected</li>
         <li>Not attempt to manipulate, misrepresent, or interfere with result verification in any form</li>
         <li>Not share slip codes outside the Platform after receiving buyer payments</li>
-        <li>Accept that your win/loss record is permanently public and cannot be altered</li>
+        <li>Accept that your win/loss record is permanently public and cannot be altered. A slip can only be cancelled within 10 minutes of posting, before kickoff and before anyone buys it</li>
+        <li>Sell only slips with total odds of at least 2.50. Lower odds may be posted free</li>
       </ul>
       <p>Violation of these obligations may result in immediate account termination and forfeiture of pending wallet balances pending investigation.</p>
 
@@ -67,7 +70,7 @@ export default function TermsOfService() {
       <ul>
         <li>Purchase slips for personal, informational use only — not for resale or redistribution</li>
         <li>Not share purchased slip codes with others</li>
-        <li>Accept that the ₦100 platform fee is non-refundable in all circumstances</li>
+        <li>Accept that the platform fee is non-refundable in all circumstances</li>
         <li>Not raise false disputes or abuse the dispute resolution process</li>
         <li>Use the information provided on Slipr at your own risk — past win rates do not guarantee future performance</li>
       </ul>

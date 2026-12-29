@@ -27,7 +27,7 @@ export default function About() {
           <h2>Our answer.</h2>
           <Ticks items={[
             ['check-circle', 'Escrow holds the money until the result'],
-            ['check-circle', '₦1,000 goes back to the buyer when a slip loses'],
+            ['check-circle', '₦1,000 of every ₦1,100 goes back to the buyer when a slip loses'],
             ['check-circle', 'Tracked slips settled from match data, and disputes reviewed by our team'],
             ['check-circle', 'Every settled slip stays on the tipster’s record'],
           ]} />

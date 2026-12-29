@@ -14,9 +14,10 @@ import Blog from './pages/Blog';
 import Contact from './pages/Contact';
 import Legal from './pages/Legal';
 import Download from './pages/Download';
+import Record from './pages/Record';
 
 const PAGES = {
-  '/': [Home, 'Bet smarter. Together.'],
+  '/': [Home, 'See their real record'],
   '/how-it-works': [HowItWorks, 'How it works'],
   '/buyers': [Buyers, 'For buyers'],
   '/tipsters': [Tipsters, 'For tipsters'],
@@ -34,7 +35,7 @@ export default function SiteApp() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = `Slipr · ${PAGES[pathname]?.[1] ?? 'Bet smarter. Together.'}`;
+    if (PAGES[pathname]) document.title = `Slipr · ${PAGES[pathname][1]}`;
   }, [pathname]);
 
   return (
@@ -42,6 +43,7 @@ export default function SiteApp() {
       <main>
         <Routes>
           {Object.entries(PAGES).map(([path, [Page]]) => <Route key={path} path={path} element={<Page />} />)}
+          <Route path="/t/:username" element={<Record />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
